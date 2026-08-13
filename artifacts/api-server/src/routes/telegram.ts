@@ -88,6 +88,11 @@ function getAdminChatId() {
   return Number.isSafeInteger(value) && value > 0 ? value : undefined;
 }
 
+function getAdminUserId() {
+  const value = Number(process.env["TELEGRAM_ADMIN_USER_ID"]?.trim());
+  return Number.isSafeInteger(value) && value > 0 ? value : getAdminChatId();
+}
+
 function getAdminPanelUrl() {
   const webAppUrl = getWebAppUrl();
   return webAppUrl ? new URL("/admin", webAppUrl).toString() : undefined;
@@ -769,7 +774,7 @@ router.post("/telegram/auth", async (req, res) => {
     },
   });
   logger.info({ telegramId: user.id, profileFound: Boolean(profile), hasPlayWalletBalance: Boolean(profile?.playWalletBalance), hasWinWalletBalance: Boolean(profile?.winWalletBalance) }, "Mini App wallet profile lookup completed");
-  res.json({ user, profile, isAdmin: user.id === getAdminChatId() });
+  res.json({ user, profile, isAdmin: user.id === getAdminUserId() });
 });
 
 function requireAdmin(req: Request, res: Response) {
@@ -778,12 +783,12 @@ function requireAdmin(req: Request, res: Response) {
     res.status(401).json({ error: "Valid Telegram authentication is required" });
     return undefined;
   }
-  const adminChatId = getAdminChatId();
-  if (!adminChatId || user.id !== adminChatId) {
+  const adminUserId = getAdminUserId();
+  if (!adminUserId || user.id !== adminUserId) {
     res.status(403).json({ error: "Admin access is required" });
     return undefined;
   }
-  return { user, adminChatId };
+  return { user, adminChatId: getAdminChatId() ?? adminUserId };
 }
 
 router.get("/telegram/admin/requests", async (req, res) => {

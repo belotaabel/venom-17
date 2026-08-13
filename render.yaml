@@ -17,3 +17,5 @@ services:
         generateValue: true
       - key: TELEGRAM_ADMIN_CHAT_ID
         sync: false
+      - key: TELEGRAM_ADMIN_USER_ID
+        sync: false

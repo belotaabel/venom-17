@@ -968,14 +968,18 @@ type AdminAction = 'approve' | 'reject';
 function AdminPanel() {
   const [, setLocation] = useLocation();
   const [requests, setRequests] = useState<{ deposits: AdminRequest[]; withdrawals: AdminRequest[] } | null>(null);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'denied' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'auth-required' | 'denied' | 'error'>('loading');
   const [error, setError] = useState('');
   const [actionKey, setActionKey] = useState('');
 
   const loadRequests = async () => {
     setError('');
     const response = await fetch(`${getApiUrl()}/api/telegram/admin/requests`, { headers: telegramHeaders() });
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401) {
+      setStatus('auth-required');
+      return;
+    }
+    if (response.status === 403) {
       setStatus('denied');
       return;
     }
@@ -1050,6 +1054,7 @@ function AdminPanel() {
         <button type="button" data-testid="button-admin-back" onClick={() => setLocation('/')} className="depth-action rounded-xl border border-[hsl(136_58%_25%)] bg-[hsl(156_48%_10%)] px-3 py-2 text-xs font-bold text-[hsl(var(--foreground)/.8)]">← BACK</button>
       </div>
       {status === 'loading' && <div className="depth-surface rounded-2xl p-5 text-sm text-[hsl(var(--muted-foreground))]">ጥያቄዎች እየተጫኑ ነው...</div>}
+      {status === 'auth-required' && <div className="depth-surface rounded-2xl border border-[hsl(var(--primary)/.5)] p-5 text-sm text-[hsl(var(--foreground)/.85)]"><ShieldCheck className="mb-3 h-8 w-8 text-[hsl(var(--primary))]" /><p className="font-bold">እባክዎ ከTelegram ውስጥ የAdmin Panel ቁልፍን በመጫን ይግቡ።</p><p className="mt-1 text-[hsl(var(--muted-foreground))]">በቀጥታ URL በመክፈት የTelegram ማረጋገጫ መረጃ አይመጣም።</p></div>}
       {status === 'denied' && <div className="depth-surface rounded-2xl border border-[hsl(var(--destructive)/.5)] p-5 text-sm text-[hsl(var(--foreground)/.85)]"><ShieldCheck className="mb-3 h-8 w-8 text-[hsl(var(--destructive))]" /><p className="font-bold">የአድሚን ፈቃድ አልተሰጠም።</p><p className="mt-1 text-[hsl(var(--muted-foreground))]">ይህ ገጽ ለተፈቀደለት አድሚን ብቻ ነው።</p></div>}
       {status === 'error' && <div className="depth-surface rounded-2xl border border-[hsl(var(--destructive)/.5)] p-5 text-sm text-[hsl(var(--foreground)/.85)]"><p>{error}</p><button type="button" onClick={() => void loadRequests()} className="mt-4 rounded-xl bg-[hsl(var(--primary))] px-4 py-2 text-xs font-bold text-[hsl(var(--primary-foreground))]">RETRY</button></div>}
       {status === 'ready' && requests && <div className="space-y-6">

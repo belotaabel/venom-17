@@ -352,8 +352,29 @@ function NumberGrid({ selected, taken, onToggle, canSelect }: { selected: Set<nu
 
 function WalletPanel() {
   const { profile } = useTelegramBridge();
+  const [walletAction, setWalletAction] = useState<'deposit' | 'withdrawal' | null>(null);
+  const [walletError, setWalletError] = useState('');
   const playWallet = profile?.playWalletBalance ?? '—';
   const winWallet = profile?.winWalletBalance ?? '—';
+
+  const startWalletFlow = async (action: 'deposit' | 'withdrawal') => {
+    setWalletAction(action);
+    setWalletError('');
+    try {
+      const response = await fetch(`${getApiUrl()}/api/telegram/wallet-flow`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...telegramHeaders() },
+        body: JSON.stringify({ action }),
+      });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? 'የWallet ሂደቱን መጀመር አልተቻለም።');
+      window.Telegram?.WebApp?.close?.();
+    } catch (error) {
+      setWalletError(error instanceof Error ? error.message : 'የWallet ሂደቱን መጀመር አልተቻለም።');
+    } finally {
+      setWalletAction(null);
+    }
+  };
 
   return (
     <div className="flex-1 overflow-y-auto px-3 pb-5 pt-5">
@@ -371,9 +392,11 @@ function WalletPanel() {
         </div>
       </section>
       <div className="mt-6 grid grid-cols-2 gap-5">
-        <button type="button" data-testid="button-wallet-deposit" onClick={() => undefined} className="depth-action rounded-[24px] bg-[hsl(var(--accent))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--accent-foreground))] shadow-[0_7px_0_hsl(128_65%_30%)] transition-transform active:translate-y-1 active:shadow-none">💳 DEPOSIT <span className="text-xs">(ገቢ)</span></button>
-        <button type="button" data-testid="button-wallet-withdraw" onClick={() => undefined} className="depth-action rounded-[24px] bg-[hsl(var(--primary))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--primary-foreground))] shadow-[0_7px_0_hsl(48_86%_30%)] transition-transform active:translate-y-1 active:shadow-none">💸 WITHDRAW <span className="text-xs">(ወጪ)</span></button>
+        <button type="button" data-testid="button-wallet-deposit" disabled={walletAction !== null} onClick={() => void startWalletFlow('deposit')} className="depth-action rounded-[24px] bg-[hsl(var(--accent))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--accent-foreground))] shadow-[0_7px_0_hsl(128_65%_30%)] transition-transform active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60">💳 DEPOSIT <span className="text-xs">(ገቢ)</span></button>
+        <button type="button" data-testid="button-wallet-withdraw" disabled={walletAction !== null} onClick={() => void startWalletFlow('withdrawal')} className="depth-action rounded-[24px] bg-[hsl(var(--primary))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--primary-foreground))] shadow-[0_7px_0_hsl(48_86%_30%)] transition-transform active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60">💸 WITHDRAW <span className="text-xs">(ወጪ)</span></button>
       </div>
+      {walletAction && <p className="mt-3 text-center text-xs text-[hsl(var(--muted-foreground))]">ወደ Telegram እየተወሰዱ ነው...</p>}
+      {walletError && <p className="mt-3 rounded-xl border border-[hsl(var(--destructive)/.5)] p-3 text-center text-xs text-[hsl(var(--destructive))]">{walletError}</p>}
       <section className="depth-surface relative mt-7 min-h-28 rounded-[28px] bg-[hsl(156_48%_10%)] p-6">
         <h3 className="text-base font-extrabold tracking-[.04em]">RECENT HISTORY <span className="text-sm">(የቅርብ እንቅስቃሴዎች)</span></h3>
       </section>

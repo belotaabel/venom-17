@@ -710,6 +710,30 @@ router.post("/telegram/webhook", async (req, res) => {
   }
 });
 
+router.post("/telegram/wallet-flow", async (req, res) => {
+  const user = getAuthenticatedTelegramUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Valid Telegram authentication is required" });
+    return;
+  }
+  const action = (req.body as { action?: unknown }).action;
+  if (action !== "deposit" && action !== "withdrawal") {
+    res.status(400).json({ error: "Invalid wallet action" });
+    return;
+  }
+  const profile = await db.query.telegramUsers.findFirst({
+    where: eq(telegramUsers.telegramId, user.id),
+    columns: { chatId: true },
+  });
+  if (!profile) {
+    res.status(404).json({ error: "Telegram user is not registered" });
+    return;
+  }
+  if (action === "deposit") await sendDepositPaymentOptions(profile.chatId);
+  else await sendWithdrawalAmountPrompt(profile.chatId);
+  res.json({ success: true });
+});
+
 router.post("/telegram/auth", async (req, res) => {
   const botToken = getBotToken();
   const { initData } = req.body as TelegramAuthPayload;

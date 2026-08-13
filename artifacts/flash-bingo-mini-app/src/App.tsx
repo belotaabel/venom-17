@@ -58,7 +58,7 @@ const ballAudioSources: Record<number, string> = {
   2: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2Fdcc495030a5d4696b5e543d5f448904b?alt=media&token=e289e4bc-f232-4d6b-a96d-97a233594783&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   3: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F0f9831708b8e483baaf67faa46c2955e?alt=media&token=6e4f0813-08c0-4196-84e4-5247c6eec1b5&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   4: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F3b7b8f256a764b96b56e0b10f76d1022?alt=media&token=0bd36139-362f-4151-bd8d-b6fcdb8a586f&apiKey=30d2664a132443bcbc9f88b25f4721dc',
-  5: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2Ff9ba8246caee49289eb843663a8e9f72?alt=media&token=204c09b5-40ad-4a45-8b44-f3366beadde3&apiKey=30d2664a132443bcbc9f88b25f4721dc',
+  5: 'https://cdn.builder.io/o/assets%2F3b4d057f7fb7445a8f999df04e22b092%2Ff20777d6882b4a639f24913d4d1c0752?alt=media&token=96327d6a-a52d-44ea-ae3f-c613332fe037&apiKey=3b4d057f7fb7445a8f999df04e22b092',
   6: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F6c3dc5c0ba0e4c88875f2d180453bb72?alt=media&token=c67875bf-2205-493e-a9e1-e72b3b1141e8&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   7: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F93517d8535294f4b970f1f066d4c2d4e?alt=media&token=67cc6727-060a-49b7-b8c1-ea17a4a9293e&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   8: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F3e9ccb0c946949509e0b683a6a87041c?alt=media&token=49fc09c8-78fc-4cf7-965b-62d24083ab55&apiKey=30d2664a132443bcbc9f88b25f4721dc',
@@ -120,7 +120,7 @@ const ballAudioSources: Record<number, string> = {
   64: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2Fa39300a63d674cd5afeb44f8ebfff497?alt=media&token=b4a287c6-be99-4827-9a22-be5c08d7cd82&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   65: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F67829fb5eb464ce0a5ee461d70a871f2?alt=media&token=f1093ab0-5a7c-43ad-ade1-e9eea21ebc27&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   66: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F44279b9e604649538ced3e22d89a2641?alt=media&token=c41eed55-75d8-4bc5-acce-d68cae428f85&apiKey=30d2664a132443bcbc9f88b25f4721dc',
-  67: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F3a246ae3fffd426488796fbc87abaf3d?alt=media&token=d803fb2d-c4f0-48e9-8b99-0864605cc07e&apiKey=30d2664a132443bcbc9f88b25f4721dc',
+  67: 'https://cdn.builder.io/o/assets%2F3b4d057f7fb7445a8f999df04e22b092%2F91145f28269644fea2a6e3296116ec70?alt=media&token=bf498c28-dc36-43dc-9b82-c6f971570c30&apiKey=3b4d057f7fb7445a8f999df04e22b092',
   68: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2Fa1ee3dd9ebd54a05840a23af568ee693?alt=media&token=bd569b7a-fc5a-494e-b952-434801190053&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   69: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F2e8d9ed0368c4aef93e971bae74670e2?alt=media&token=2fd745d6-0207-4f41-9754-5983b2c6369c&apiKey=30d2664a132443bcbc9f88b25f4721dc',
   70: 'https://cdn.builder.io/o/assets%2F30d2664a132443bcbc9f88b25f4721dc%2F36d50d876a52490ba4ef1d2b64c63fef?alt=media&token=32566309-82b0-43c4-8894-9b83cda28119&apiKey=30d2664a132443bcbc9f88b25f4721dc',
@@ -139,6 +139,7 @@ type Profile = {
   lastName?: string | null;
   playWalletBalance?: string;
   winWalletBalance?: string;
+  isAdmin?: boolean;
 };
 
 function buildCard(id: number): Cell[] {
@@ -167,6 +168,7 @@ function buildCard(id: number): Cell[] {
 function useTelegramBridge() {
   const [userName, setUserName] = useState('');
   const [profile, setProfile] = useState<Profile | null>(null);
+  const [isAdmin, setIsAdmin] = useState(false);
   const [isTelegram, setIsTelegram] = useState(false);
   useEffect(() => {
     const webApp = window.Telegram?.WebApp;
@@ -194,8 +196,9 @@ function useTelegramBridge() {
       body: JSON.stringify({ initData: webApp.initData }),
     }).then(async (response) => {
       if (!response.ok) return;
-      const data = await response.json() as { user?: { first_name?: string; last_name?: string }; profile?: Profile };
+      const data = await response.json() as { user?: { first_name?: string; last_name?: string }; profile?: Profile; isAdmin?: boolean };
       if (data.user?.first_name) setUserName([data.user.first_name, data.user.last_name].filter(Boolean).join(' '));
+      setIsAdmin(Boolean(data.isAdmin));
       if (data.profile) {
         setProfile(data.profile);
         window.dispatchEvent(new CustomEvent<Profile>('venom-wallet-updated', { detail: data.profile }));
@@ -203,11 +206,11 @@ function useTelegramBridge() {
       }
     }).catch(() => undefined);
   }, []);
-  return { userName, profile, isTelegram };
+  return { userName, profile, isAdmin, isTelegram };
 }
 
 function Header() {
-  const { userName, isTelegram } = useTelegramBridge();
+  const { userName, isAdmin, isTelegram } = useTelegramBridge();
   const [location, setLocation] = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
   const close = () => {
@@ -231,6 +234,9 @@ function Header() {
       </button>
       {menuOpen && (
         <div className="absolute right-3 top-14 z-30 w-48 overflow-hidden rounded-2xl border border-[hsl(136_58%_25%)] bg-[hsl(156_48%_10%)] p-1.5 shadow-2xl animate-rise-in">
+          {isAdmin && <button type="button" data-testid="button-header-admin" onClick={() => { setMenuOpen(false); setLocation('/admin'); }} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm text-[hsl(var(--primary))] hover:bg-[hsl(128_73%_48%/.1)]">
+            <ShieldCheck className="h-4 w-4" /> አድሚን ፓናል
+          </button>}
           <button type="button" data-testid="button-header-help" onClick={() => setMenuOpen(false)} className="flex w-full items-center gap-2 rounded-xl px-3 py-2.5 text-left text-sm hover:bg-[hsl(128_73%_48%/.1)]">
             <CircleHelp className="h-4 w-4 text-[hsl(var(--primary))]" /> እገዛ እና ህጎች
           </button>
@@ -346,8 +352,29 @@ function NumberGrid({ selected, taken, onToggle, canSelect }: { selected: Set<nu
 
 function WalletPanel() {
   const { profile } = useTelegramBridge();
+  const [walletAction, setWalletAction] = useState<'deposit' | 'withdrawal' | null>(null);
+  const [walletError, setWalletError] = useState('');
   const playWallet = profile?.playWalletBalance ?? '—';
   const winWallet = profile?.winWalletBalance ?? '—';
+
+  const startWalletFlow = async (action: 'deposit' | 'withdrawal') => {
+    setWalletAction(action);
+    setWalletError('');
+    try {
+      const response = await fetch(`${getApiUrl()}/api/telegram/wallet-flow`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...telegramHeaders() },
+        body: JSON.stringify({ action }),
+      });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? 'የWallet ሂደቱን መጀመር አልተቻለም።');
+      window.Telegram?.WebApp?.close?.();
+    } catch (error) {
+      setWalletError(error instanceof Error ? error.message : 'የWallet ሂደቱን መጀመር አልተቻለም።');
+    } finally {
+      setWalletAction(null);
+    }
+  };
 
   return (
     <div className="flex-1 overflow-y-auto px-3 pb-5 pt-5">
@@ -365,9 +392,11 @@ function WalletPanel() {
         </div>
       </section>
       <div className="mt-6 grid grid-cols-2 gap-5">
-        <button type="button" data-testid="button-wallet-deposit" onClick={() => undefined} className="depth-action rounded-[24px] bg-[hsl(var(--accent))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--accent-foreground))] shadow-[0_7px_0_hsl(128_65%_30%)] transition-transform active:translate-y-1 active:shadow-none">💳 DEPOSIT <span className="text-xs">(ገቢ)</span></button>
-        <button type="button" data-testid="button-wallet-withdraw" onClick={() => undefined} className="depth-action rounded-[24px] bg-[hsl(var(--primary))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--primary-foreground))] shadow-[0_7px_0_hsl(48_86%_30%)] transition-transform active:translate-y-1 active:shadow-none">💸 WITHDRAW <span className="text-xs">(ወጪ)</span></button>
+        <button type="button" data-testid="button-wallet-deposit" disabled={walletAction !== null} onClick={() => void startWalletFlow('deposit')} className="depth-action rounded-[24px] bg-[hsl(var(--accent))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--accent-foreground))] shadow-[0_7px_0_hsl(128_65%_30%)] transition-transform active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60">💳 DEPOSIT <span className="text-xs">(ገቢ)</span></button>
+        <button type="button" data-testid="button-wallet-withdraw" disabled={walletAction !== null} onClick={() => void startWalletFlow('withdrawal')} className="depth-action rounded-[24px] bg-[hsl(var(--primary))] px-3 py-4 text-sm font-extrabold text-[hsl(var(--primary-foreground))] shadow-[0_7px_0_hsl(48_86%_30%)] transition-transform active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60">💸 WITHDRAW <span className="text-xs">(ወጪ)</span></button>
       </div>
+      {walletAction && <p className="mt-3 text-center text-xs text-[hsl(var(--muted-foreground))]">ወደ Telegram እየተወሰዱ ነው...</p>}
+      {walletError && <p className="mt-3 rounded-xl border border-[hsl(var(--destructive)/.5)] p-3 text-center text-xs text-[hsl(var(--destructive))]">{walletError}</p>}
       <section className="depth-surface relative mt-7 min-h-28 rounded-[28px] bg-[hsl(156_48%_10%)] p-6">
         <h3 className="text-base font-extrabold tracking-[.04em]">RECENT HISTORY <span className="text-sm">(የቅርብ እንቅስቃሴዎች)</span></h3>
       </section>
@@ -382,7 +411,7 @@ function getApiUrl() {
 
 function telegramHeaders(): Record<string, string> {
   const initData = window.Telegram?.WebApp?.initData;
-  return initData ? { 'x-telegram-init-data': initData } : {};
+  return initData ? { 'x-telegram-init-data': initData, authorization: `TMA ${initData}` } : {};
 }
 
 type RoundData = {
@@ -922,13 +951,161 @@ function GamePage() {
   return <AppShell tab={tab} setTab={setTab}>{tab === 'wallet' ? <WalletPanel /> : <div className="min-h-0 flex-1 overflow-y-auto bg-[linear-gradient(180deg,hsl(156_70%_5%),hsl(156_60%_6%))] p-3"><div className="space-y-3"><div className="flex items-center justify-between gap-3 text-[10px] font-bold tracking-[.12em] text-[hsl(var(--muted-foreground))]"><span>{connected ? '● LIVE' : '○ CONNECTING...'}</span><div className="flex items-center gap-1.5"><button type="button" data-testid="button-toggle-game-debug" aria-expanded={showDiagnostics} onClick={() => setShowDiagnostics((value) => !value)} className="depth-action rounded-xl border border-[hsl(var(--accent)/.4)] bg-[hsl(156_48%_10%)] px-2.5 py-2 text-[hsl(var(--accent))] transition-transform active:scale-95">DEBUG</button><button type="button" data-testid="button-refresh-game" aria-label="Refresh game" onClick={refreshGame} className="depth-action inline-flex items-center gap-1.5 rounded-xl border border-[hsl(136_58%_25%)] bg-[hsl(156_48%_10%)] px-3 py-2 text-[hsl(var(--foreground)/.8)] transition-transform active:scale-95"><RotateCcw className="h-3.5 w-3.5" /> REFRESH</button></div></div>{showDiagnostics && <DebugMonitor connected={connected} round={round} gameState={gameState} diagnostics={diagnostics} audioStatus={audioStatus} />}<CalledBoard called={called} latest={current} /><CalledPanel current={current} muted={muted} onToggle={() => setMuted((value) => !value)} callIndex={gameState.calledBalls.length} called={called} /><div className="grid grid-cols-2 gap-2.5">{displayCards.map((card) => { const pattern = winnerMatch?.card.id === card.id ? winnerMatch.pattern : null; return <PlayCard key={card.id} {...card} called={called} winner={pattern} />; })}</div><div className="flex items-center justify-center gap-2 pb-2 text-[11px] text-[hsl(var(--muted-foreground))]"><Sparkles className="h-3.5 w-3.5 text-[hsl(var(--primary))]" /> ቁጥሮች በየ 3 ሰከንዱ ይጠራሉ</div></div></div>}{visibleWinnerSnapshot && visibleWinnerSnapshot.winners.length > 1 ? <MultipleWinnerModal winners={visibleWinnerSnapshot.winners} finalNumber={Array.from(visibleWinnerSnapshot.called).at(-1) ?? null} onContinue={() => { sessionStorage.removeItem('selectedSlots'); setLocation('/'); }} /> : visibleWinnerSnapshot ? <WinnerModal card={visibleWinnerSnapshot.card} called={visibleWinnerSnapshot.called} pattern={visibleWinnerSnapshot.pattern} winnerEffect={visibleWinnerSnapshot.winnerEffect} prize={visibleWinnerSnapshot.winner.payout} winnerName={visibleWinnerSnapshot.winner.name ?? ''} winnerCount={visibleWinnerSnapshot.winners.length} /> : showServerWinner && serverWinners.length > 1 ? <MultipleWinnerModal winners={serverWinners} finalNumber={Array.from(called).at(-1) ?? null} onContinue={() => { sessionStorage.removeItem('selectedSlots'); setLocation('/'); }} /> : showServerWinner && serverWinner && winnerCard && winnerPattern ? <WinnerModal card={winnerCard} called={called} pattern={winnerPattern} winnerEffect={winnerEffect} prize={serverWinner.payout} winnerName={serverWinner.name ?? ''} winnerCount={serverWinners.length} /> : showServerWinner && serverWinner && !gameOverError ? <RoundFinishedModal winnerName={serverWinner.name ?? ''} cardNumber={serverWinner.cardNumber} prize={serverWinner.payout} onContinue={() => { sessionStorage.removeItem('selectedSlots'); setLocation('/'); }} /> : gameOverError ? <GameOverError message={gameOverError} onRetry={refreshGame} /> : null}</AppShell>;
 }
 
+type AdminRequest = {
+  id: number;
+  telegramId: number;
+  amount: string;
+  paymentMethod?: string;
+  transactionId?: string;
+  phone?: string;
+  ownerName?: string;
+  createdAt: string;
+};
+
+type AdminRequestType = 'deposit' | 'withdrawal';
+type AdminAction = 'approve' | 'reject';
+
+function AdminPanel() {
+  const [, setLocation] = useLocation();
+  const [requests, setRequests] = useState<{ deposits: AdminRequest[]; withdrawals: AdminRequest[] } | null>(null);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'auth-required' | 'denied' | 'error'>('loading');
+  const [telegramReady, setTelegramReady] = useState(false);
+  const [error, setError] = useState('');
+  const [actionKey, setActionKey] = useState('');
+
+  const loadRequests = async () => {
+    setError('');
+    const response = await fetch(`${getApiUrl()}/api/telegram/admin/requests`, { headers: telegramHeaders() });
+    if (response.status === 401) {
+      setStatus('auth-required');
+      return;
+    }
+    if (response.status === 403) {
+      setStatus('denied');
+      return;
+    }
+    const data = await response.json() as { deposits?: AdminRequest[]; withdrawals?: AdminRequest[]; error?: string };
+    if (!response.ok) throw new Error(data.error ?? 'የአድሚን መረጃ መጫን አልተቻለም።');
+    setRequests({ deposits: data.deposits ?? [], withdrawals: data.withdrawals ?? [] });
+    setStatus('ready');
+  };
+
+  useEffect(() => {
+    let attempts = 0;
+    let timer: number | undefined;
+    const checkTelegramAuth = () => {
+      const webApp = window.Telegram?.WebApp;
+      if (webApp) {
+        webApp.ready?.();
+        if (webApp.initData) {
+          setTelegramReady(true);
+          return;
+        }
+      }
+      attempts += 1;
+      if (attempts >= 20) {
+        setStatus('auth-required');
+        return;
+      }
+      timer = window.setTimeout(checkTelegramAuth, 150);
+    };
+    checkTelegramAuth();
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!telegramReady) return;
+    void loadRequests().catch(() => {
+      setStatus('error');
+      setError('የአድሚን ጥያቄዎችን መጫን አልተቻለም።');
+    });
+  }, [telegramReady]);
+
+  const decide = async (type: AdminRequestType, id: number, action: AdminAction) => {
+    const key = `${type}-${id}`;
+    setActionKey(key);
+    setError('');
+    try {
+      const response = await fetch(`${getApiUrl()}/api/telegram/admin/requests/${type}/${id}/${action}`, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...telegramHeaders() },
+      });
+      const data = await response.json() as { error?: string };
+      if (!response.ok) throw new Error(data.error ?? 'የጥያቄውን ሁኔታ መቀየር አልተቻለም።');
+      await loadRequests();
+    } catch (decisionError) {
+      setError(decisionError instanceof Error ? decisionError.message : 'የጥያቄውን ሁኔታ መቀየር አልተቻለም።');
+    } finally {
+      setActionKey('');
+    }
+  };
+
+  const renderRequest = (request: AdminRequest, type: AdminRequestType) => {
+    const actionKeyForRequest = `${type}-${request.id}`;
+    return <article key={actionKeyForRequest} className="depth-card rounded-2xl border border-[hsl(136_58%_25%)] bg-[hsl(156_48%_10%)] p-4">
+      <div className="flex items-start justify-between gap-3">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-[.12em] text-[hsl(var(--muted-foreground))]">{type === 'deposit' ? '💰 DEPOSIT' : '💸 WITHDRAWAL'} #{request.id}</p>
+          <p className="mt-1 font-mono text-2xl font-bold text-[hsl(var(--primary))]">{request.amount} ETB</p>
+        </div>
+        <span className="rounded-full border border-[hsl(var(--primary)/.35)] px-2 py-1 text-[10px] font-bold text-[hsl(var(--primary))]">PENDING</span>
+      </div>
+      <div className="mt-3 space-y-1 text-xs text-[hsl(var(--muted-foreground))]">
+        <p>Telegram ID: <span className="font-mono text-[hsl(var(--foreground)/.85)]">{request.telegramId}</span></p>
+        {type === 'deposit' ? <>
+          <p>Payment: <span className="text-[hsl(var(--foreground)/.85)]">{request.paymentMethod}</span></p>
+          <p>Transaction ID: <span className="font-mono text-[hsl(var(--foreground)/.85)]">{request.transactionId}</span></p>
+        </> : <>
+          <p>Telebirr: <span className="font-mono text-[hsl(var(--foreground)/.85)]">{request.phone}</span></p>
+          <p>Owner: <span className="text-[hsl(var(--foreground)/.85)]">{request.ownerName}</span></p>
+        </>}
+        <p>{new Date(request.createdAt).toLocaleString()}</p>
+      </div>
+      <div className="mt-4 grid grid-cols-2 gap-2">
+        <button type="button" data-testid={`button-admin-approve-${type}-${request.id}`} disabled={actionKey === actionKeyForRequest} onClick={() => void decide(type, request.id, 'approve')} className="depth-action rounded-xl bg-[hsl(var(--accent))] px-3 py-3 text-xs font-extrabold text-[hsl(var(--accent-foreground))] shadow-[0_4px_0_hsl(128_65%_30%)] transition-transform active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60">✅ APPROVE</button>
+        <button type="button" data-testid={`button-admin-reject-${type}-${request.id}`} disabled={actionKey === actionKeyForRequest} onClick={() => void decide(type, request.id, 'reject')} className="depth-action rounded-xl bg-[hsl(var(--destructive))] px-3 py-3 text-xs font-extrabold text-white shadow-[0_4px_0_hsl(5_65%_35%)] transition-transform active:translate-y-1 active:shadow-none disabled:cursor-wait disabled:opacity-60">❌ REJECT</button>
+      </div>
+    </article>;
+  };
+
+  return <main className="game-grain depth-stage mx-auto flex h-[100dvh] max-w-[520px] flex-col overflow-hidden overscroll-none bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-2xl">
+    <Header />
+    <div className="min-h-0 flex-1 overflow-y-auto px-3 pb-6 pt-5">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <div>
+          <p className="text-[10px] font-bold uppercase tracking-[.16em] text-[hsl(var(--accent))]">SECURE ADMIN AREA</p>
+          <h1 className="text-shimmer mt-1 text-2xl font-extrabold">🛠 አድሚን ፓናል</h1>
+        </div>
+        <button type="button" data-testid="button-admin-back" onClick={() => setLocation('/')} className="depth-action rounded-xl border border-[hsl(136_58%_25%)] bg-[hsl(156_48%_10%)] px-3 py-2 text-xs font-bold text-[hsl(var(--foreground)/.8)]">← BACK</button>
+      </div>
+      {status === 'loading' && <div className="depth-surface rounded-2xl p-5 text-sm text-[hsl(var(--muted-foreground))]">ጥያቄዎች እየተጫኑ ነው...</div>}
+      {status === 'auth-required' && <div className="depth-surface rounded-2xl border border-[hsl(var(--primary)/.5)] p-5 text-sm text-[hsl(var(--foreground)/.85)]"><ShieldCheck className="mb-3 h-8 w-8 text-[hsl(var(--primary))]" /><p className="font-bold">እባክዎ ከTelegram ውስጥ የAdmin Panel ቁልፍን በመጫን ይግቡ።</p><p className="mt-1 text-[hsl(var(--muted-foreground))]">በቀጥታ URL በመክፈት የTelegram ማረጋገጫ መረጃ አይመጣም።</p></div>}
+      {status === 'denied' && <div className="depth-surface rounded-2xl border border-[hsl(var(--destructive)/.5)] p-5 text-sm text-[hsl(var(--foreground)/.85)]"><ShieldCheck className="mb-3 h-8 w-8 text-[hsl(var(--destructive))]" /><p className="font-bold">የአድሚን ፈቃድ አልተሰጠም።</p><p className="mt-1 text-[hsl(var(--muted-foreground))]">ይህ ገጽ ለተፈቀደለት አድሚን ብቻ ነው።</p></div>}
+      {status === 'error' && <div className="depth-surface rounded-2xl border border-[hsl(var(--destructive)/.5)] p-5 text-sm text-[hsl(var(--foreground)/.85)]"><p>{error}</p><button type="button" onClick={() => void loadRequests()} className="mt-4 rounded-xl bg-[hsl(var(--primary))] px-4 py-2 text-xs font-bold text-[hsl(var(--primary-foreground))]">RETRY</button></div>}
+      {status === 'ready' && requests && <div className="space-y-6">
+        {error && <p className="rounded-xl border border-[hsl(var(--destructive)/.5)] p-3 text-xs text-[hsl(var(--destructive))]">{error}</p>}
+        <section>
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-extrabold tracking-[.08em]">💰 DEPOSITS</h2><span className="rounded-full bg-[hsl(var(--accent)/.15)] px-2 py-1 text-xs font-bold text-[hsl(var(--accent))]">{requests.deposits.length}</span></div>
+          <div className="space-y-3">{requests.deposits.length ? requests.deposits.map((request) => renderRequest(request, 'deposit')) : <p className="depth-surface rounded-2xl p-4 text-xs text-[hsl(var(--muted-foreground))]">ምንም የሚጠባበቅ ዲፖዚት የለም።</p>}</div>
+        </section>
+        <section>
+          <div className="mb-3 flex items-center justify-between"><h2 className="text-sm font-extrabold tracking-[.08em]">💸 WITHDRAWALS</h2><span className="rounded-full bg-[hsl(var(--primary)/.15)] px-2 py-1 text-xs font-bold text-[hsl(var(--primary))]">{requests.withdrawals.length}</span></div>
+          <div className="space-y-3">{requests.withdrawals.length ? requests.withdrawals.map((request) => renderRequest(request, 'withdrawal')) : <p className="depth-surface rounded-2xl p-4 text-xs text-[hsl(var(--muted-foreground))]">ምንም የሚጠባበቅ ዊዝድሮ የለም።</p>}</div>
+        </section>
+      </div>}
+    </div>
+  </main>;
+}
+
 function AppShell({ children, tab, setTab }: { children: ReactNode; tab: Tab; setTab: (tab: Tab) => void }) {
   return <main className="game-grain depth-stage mx-auto flex h-[100dvh] max-w-[520px] flex-col overflow-hidden overscroll-none bg-[hsl(var(--background))] text-[hsl(var(--foreground))] shadow-2xl"><Header />{children}<BottomNav active={tab} onChange={setTab} /></main>;
 }
 
 function Router() {
   const [location] = useLocation();
-  return <ErrorBoundary resetKey={location}><Switch><Route path="/" component={Home} /><Route path="/game" component={GamePage} /><Route path="/winner" component={GamePage} /><Route component={NotFound} /></Switch></ErrorBoundary>;
+  return <ErrorBoundary resetKey={location}><Switch><Route path="/" component={Home} /><Route path="/game" component={GamePage} /><Route path="/winner" component={GamePage} /><Route path="/admin" component={AdminPanel} /><Route component={NotFound} /></Switch></ErrorBoundary>;
 }
 
 function App() {

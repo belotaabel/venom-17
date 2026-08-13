@@ -411,7 +411,7 @@ function getApiUrl() {
 
 function telegramHeaders(): Record<string, string> {
   const initData = window.Telegram?.WebApp?.initData;
-  return initData ? { 'x-telegram-init-data': initData } : {};
+  return initData ? { 'x-telegram-init-data': initData, authorization: `TMA ${initData}` } : {};
 }
 
 type RoundData = {
@@ -969,6 +969,7 @@ function AdminPanel() {
   const [, setLocation] = useLocation();
   const [requests, setRequests] = useState<{ deposits: AdminRequest[]; withdrawals: AdminRequest[] } | null>(null);
   const [status, setStatus] = useState<'loading' | 'ready' | 'auth-required' | 'denied' | 'error'>('loading');
+  const [telegramReady, setTelegramReady] = useState(false);
   const [error, setError] = useState('');
   const [actionKey, setActionKey] = useState('');
 
@@ -990,11 +991,37 @@ function AdminPanel() {
   };
 
   useEffect(() => {
+    let attempts = 0;
+    let timer: number | undefined;
+    const checkTelegramAuth = () => {
+      const webApp = window.Telegram?.WebApp;
+      if (webApp) {
+        webApp.ready?.();
+        if (webApp.initData) {
+          setTelegramReady(true);
+          return;
+        }
+      }
+      attempts += 1;
+      if (attempts >= 20) {
+        setStatus('auth-required');
+        return;
+      }
+      timer = window.setTimeout(checkTelegramAuth, 150);
+    };
+    checkTelegramAuth();
+    return () => {
+      if (timer) window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!telegramReady) return;
     void loadRequests().catch(() => {
       setStatus('error');
       setError('የአድሚን ጥያቄዎችን መጫን አልተቻለም።');
     });
-  }, []);
+  }, [telegramReady]);
 
   const decide = async (type: AdminRequestType, id: number, action: AdminAction) => {
     const key = `${type}-${id}`;

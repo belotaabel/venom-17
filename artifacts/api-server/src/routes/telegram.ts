@@ -278,6 +278,7 @@ async function submitWithdrawalRequest(
   if (adminChatId) await telegramRequest("sendMessage", {
     chat_id: adminChatId,
     text: `💸 አዲስ የወጪ ጥያቄ\n\nተጠቃሚ: ${user?.first_name ?? "Unknown"}${user?.username ? ` (@${user.username})` : ""}\nTelegram ID: ${user?.id ?? "Unknown"}\nChat ID: ${chatId}\nመጠን: ${amount} ETB\nTelebirr ቁጥር: ${phone}\nየአካውንት ባለቤት: ${ownerName}`,
+    reply_markup: getAdminApprovalKeyboard("withdrawal", request.id),
   });
   withdrawalSessions.delete(chatId);
   await telegramRequest("sendMessage", {
@@ -334,6 +335,7 @@ async function submitDepositRequest(chatId: number, user: TelegramUser | undefin
   if (adminChatId) await telegramRequest("sendMessage", {
     chat_id: adminChatId,
     text: `💰 አዲስ የቴሌብር ዲፖዚት ጥያቄ\n\nተጠቃሚ: ${user?.first_name ?? "Unknown"}${user?.username ? ` (@${user.username})` : ""}\nTelegram ID: ${user?.id ?? "Unknown"}\nChat ID: ${chatId}\nመጠን: ${amount} ETB\nTransaction ID: ${transactionId}`,
+    reply_markup: getAdminApprovalKeyboard("deposit", request.id),
   });
   depositSessions.delete(chatId);
   await telegramRequest("sendMessage", {

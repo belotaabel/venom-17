@@ -469,7 +469,7 @@ async function processAdminDecision(type: "deposit" | "withdrawal", action: "app
     if (type === "deposit") await tx.update(depositRequests).set({ status: "approved", updatedAt }).where(and(eq(depositRequests.id, id), eq(depositRequests.status, "pending")));
     else await tx.update(withdrawalRequests).set({ status: "approved", updatedAt }).where(and(eq(withdrawalRequests.id, id), eq(withdrawalRequests.status, "pending")));
     outcome = `Request #${id} approved.`;
-    userNotification = { telegramId: request.telegramId, text: type === "deposit" ? `Your deposit request #${id} was approved. ${amount.toFixed(2)} ETB was added to your play wallet.` : `Your withdrawal request #${id} was approved. ${amount.toFixed(2)} ETB was deducted from your win wallet.` };
+    userNotification = { telegramId: request.telegramId, text: type === "deposit" ? `✅ የዲፖዚት ጥያቄዎ #${id} ተፈቅዷል።\n💰 ${amount.toFixed(2)} ETB ወደ Play Wallet ቀሪ ሂሳብዎ ተጨምሯል።` : `Your withdrawal request #${id} was approved. ${amount.toFixed(2)} ETB was deducted from your win wallet.` };
   });
   if (userNotification) await notifyWalletRequestUser(userNotification.telegramId, userNotification.text);
   await telegramRequest("sendMessage", { chat_id: adminChatId, text: outcome });

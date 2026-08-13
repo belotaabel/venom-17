@@ -7,7 +7,7 @@ import {
   walletTransactions,
   withdrawalRequests,
 } from "@workspace/db";
-import { Router, type IRouter, type Request } from "express";
+import { Router, type IRouter, type Request, type Response } from "express";
 import { logger } from "../lib/logger";
 
 const router: IRouter = Router();
@@ -85,7 +85,12 @@ function getWebhookSecret() {
 
 function getAdminChatId() {
   const value = Number(process.env["TELEGRAM_ADMIN_CHAT_ID"]?.trim());
-  return Number.isSafeInteger(value) ? value : undefined;
+  return Number.isSafeInteger(value) && value > 0 ? value : undefined;
+}
+
+function getAdminPanelUrl() {
+  const webAppUrl = getWebAppUrl();
+  return webAppUrl ? new URL("/admin", webAppUrl).toString() : undefined;
 }
 
 function getWebhookUrl() {
@@ -147,14 +152,29 @@ export function parseTelegramUser(initData: string) {
   }
 }
 
-function getMainKeyboard() {
+function getTelegramInitData(req: Request) {
+  return req.header("x-telegram-init-data") ?? req.header("authorization")?.replace(/^tma\s+/i, "");
+}
+
+function getAuthenticatedTelegramUser(req: Request) {
+  const initData = getTelegramInitData(req);
+  const botToken = getBotToken();
+  if (!initData || !botToken || !isValidTelegramInitData(initData, botToken)) return undefined;
+  const user = parseTelegramUser(initData);
+  return user && Number.isSafeInteger(user.id) && user.id > 0 ? user : undefined;
+}
+
+function getMainKeyboard(chatId?: number) {
+  const keyboard: Array<Array<Record<string, unknown>>> = [
+    [{ text: "📝 Register", request_contact: true }, { text: "🎮 Play Bingo" }],
+    [{ text: "🎁 Promo Code" }, { text: "💰 Deposit" }],
+    [{ text: "💸 Withdraw" }, { text: "🔗 Invite & Earn" }],
+    [{ text: "👤 Profile & Account" }, { text: "🆘 Support" }],
+  ];
+  const adminPanelUrl = chatId === getAdminChatId() ? getAdminPanelUrl() : undefined;
+  if (adminPanelUrl) keyboard.push([{ text: "🛠 Admin Panel", web_app: { url: adminPanelUrl } }]);
   return {
-    keyboard: [
-      [{ text: "📝 Register", request_contact: true }, { text: "🎮 Play Bingo" }],
-      [{ text: "🎁 Promo Code" }, { text: "💰 Deposit" }],
-      [{ text: "💸 Withdraw" }, { text: "🔗 Invite & Earn" }],
-      [{ text: "👤 Profile & Account" }, { text: "🆘 Support" }],
-    ],
+    keyboard,
     resize_keyboard: true,
     is_persistent: true,
   };
@@ -178,7 +198,7 @@ async function sendWelcomeMessage(chatId: number, firstName?: string) {
   await telegramRequest("sendMessage", {
     chat_id: chatId,
     text: `🎉 እንኳን ወደ Flash Bingo በደህና መጡ${firstName ? ` ${firstName}` : ""}! 🎰\n\nለመመዝገብ "📝 Register" የሚለውን ይጫኑ።\n\nከታች ያለውን ምናሌ በመጠቀም ጨዋታውን ይጀምሩ።`,
-    reply_markup: getMainKeyboard(),
+    reply_markup: getMainKeyboard(chatId),
   });
 }
 
@@ -202,7 +222,7 @@ async function sendProfileAccountMessage(chatId: number, telegramId?: number) {
   await telegramRequest("sendMessage", {
     chat_id: chatId,
     text: `👤 Profile & Account\n\n👤 ፕሮፋይል\n\nስም: ${name}\nስልክ: ${phone}\n\n💰 play wallet : ${playWallet} ETB\n🏆 win wallet : ${winWallet} ETB`,
-    reply_markup: getMainKeyboard(),
+    reply_markup: getMainKeyboard(chatId),
   });
 }
 
@@ -222,7 +242,7 @@ async function sendInviteMessage(chatId: number) {
   await telegramRequest("sendMessage", {
     chat_id: chatId,
     text: `🎉 ጋብዝ & አግኝ!\n\nጓደኞችዎን ይጋብዙ እና ለእያንዳንዱ ለጋበዙት ሰው የ20 ብር የPlay Wallet ስጦታ ያግኙ!\n\nየእርስዎ መጋበዣ ሊንክ፦\n${inviteLink.toString()}`,
-    reply_markup: getMainKeyboard(),
+    reply_markup: getMainKeyboard(chatId),
   });
 }
 
@@ -284,7 +304,7 @@ async function submitWithdrawalRequest(
   await telegramRequest("sendMessage", {
     chat_id: chatId,
     text: "እንኳን ደስ አልዎት የወጪ ጥያቄዎ ወደ አድሚን ተልኳል።\nየቴሌብር መልዕክት በቅርቡ ይደርስዎታል።",
-    reply_markup: getMainKeyboard(),
+    reply_markup: getMainKeyboard(chatId),
   });
 }
 
@@ -341,7 +361,7 @@ async function submitDepositRequest(chatId: number, user: TelegramUser | undefin
   await telegramRequest("sendMessage", {
     chat_id: chatId,
     text: `✅ የ${amount} ETB የሂሳብ መሙያ ጥያቄዎ ወደአድሚን ተልኳል። አድሚኑ ሲያጸድቀው መልዕክት ይደርስዎታል።`,
-    reply_markup: getMainKeyboard(),
+    reply_markup: getMainKeyboard(chatId),
   });
 }
 
@@ -516,7 +536,7 @@ async function saveTelegramContact(message: NonNullable<TelegramUpdate["message"
   await telegramRequest("sendMessage", {
     chat_id: message.chat.id,
     text,
-    reply_markup: getMainKeyboard(),
+    reply_markup: getMainKeyboard(message.chat.id),
   });
 }
 
@@ -587,7 +607,7 @@ async function handleTelegramUpdate(update: TelegramUpdate) {
     await telegramRequest("sendMessage", {
       chat_id: message.chat.id,
       text: `ለእርዳታ ቴሌግራም ላይ ${SUPPORT_USERNAME} ያነጋግሩን።`,
-      reply_markup: getMainKeyboard(),
+      reply_markup: getMainKeyboard(message.chat.id),
     });
     return;
   }
@@ -668,7 +688,7 @@ async function handleTelegramUpdate(update: TelegramUpdate) {
     await telegramRequest("sendMessage", {
       chat_id: message.chat.id,
       text: "ይህ አማራጭ በቅርቡ ይገኛል።",
-      reply_markup: getMainKeyboard(),
+      reply_markup: getMainKeyboard(message.chat.id),
     });
   }
 }
@@ -725,7 +745,50 @@ router.post("/telegram/auth", async (req, res) => {
     },
   });
   logger.info({ telegramId: user.id, profileFound: Boolean(profile), hasPlayWalletBalance: Boolean(profile?.playWalletBalance), hasWinWalletBalance: Boolean(profile?.winWalletBalance) }, "Mini App wallet profile lookup completed");
-  res.json({ user, profile });
+  res.json({ user, profile, isAdmin: user.id === getAdminChatId() });
+});
+
+function requireAdmin(req: Request, res: Response) {
+  const user = getAuthenticatedTelegramUser(req);
+  if (!user) {
+    res.status(401).json({ error: "Valid Telegram authentication is required" });
+    return undefined;
+  }
+  const adminChatId = getAdminChatId();
+  if (!adminChatId || user.id !== adminChatId) {
+    res.status(403).json({ error: "Admin access is required" });
+    return undefined;
+  }
+  return { user, adminChatId };
+}
+
+router.get("/telegram/admin/requests", async (req, res) => {
+  if (!requireAdmin(req, res)) return;
+  const [deposits, withdrawals] = await Promise.all([
+    db.query.depositRequests.findMany({
+      where: eq(depositRequests.status, "pending"),
+      orderBy: [desc(depositRequests.createdAt)],
+    }),
+    db.query.withdrawalRequests.findMany({
+      where: eq(withdrawalRequests.status, "pending"),
+      orderBy: [desc(withdrawalRequests.createdAt)],
+    }),
+  ]);
+  res.json({ deposits, withdrawals });
+});
+
+router.post("/telegram/admin/requests/:type/:id/:action", async (req, res) => {
+  const admin = requireAdmin(req, res);
+  if (!admin) return;
+  const type = req.params.type;
+  const action = req.params.action;
+  const id = Number(req.params.id);
+  if ((type !== "deposit" && type !== "withdrawal") || (action !== "approve" && action !== "reject") || !Number.isSafeInteger(id) || id <= 0) {
+    res.status(400).json({ error: "Invalid admin request action" });
+    return;
+  }
+  await processAdminDecision(type, action, id, admin.adminChatId);
+  res.json({ success: true });
 });
 
 function sleep(milliseconds: number) {
